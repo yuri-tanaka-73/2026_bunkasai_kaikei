@@ -40,6 +40,7 @@ function AppMain({ mode }: { mode: 'cloud' | 'demo' }) {
   const cloudStore = useCloudStore()
   const demoStore  = useDemoStore()
   const cloud      = mode === 'demo' ? demoStore : cloudStore
+  const onDemoReset = mode === 'demo' ? demoStore.resetToSeed : () => {}
 
   const settings: AppSettings = { ...cloud.shared, operationMode }
 
@@ -94,7 +95,7 @@ function AppMain({ mode }: { mode: 'cloud' | 'demo' }) {
         onResetData={cloud.resetData}
         onChangePin={cloud.setAdminPin}
         onBack={closeAdmin}
-        demoBanner={<DemoBanner onReset={'resetToSeed' in cloud ? cloud.resetToSeed : () => {}} />}
+        demoBanner={<DemoBanner onReset={onDemoReset} />}
       />
     )
   }
@@ -111,7 +112,7 @@ function AppMain({ mode }: { mode: 'cloud' | 'demo' }) {
       isTestMode={operationMode === 'test'}
       sync={cloud.sync}
       onOpenAdmin={openAdmin}
-      demoBanner={<DemoBanner onReset={'resetToSeed' in cloud ? cloud.resetToSeed : () => {}} />}
+      demoBanner={<DemoBanner onReset={onDemoReset} />}
     />
   )
 }

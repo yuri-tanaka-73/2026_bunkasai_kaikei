@@ -7,8 +7,7 @@
  * 初回起動（キーが存在しない）時に demoSeed のデータを投入する。
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_EVENT_DATES } from '../data/event'
-import { ALL_PRODUCTS, DEFAULT_PRICES, KISHO_SET_KEY, REGULAR_PRODUCTS } from '../data/products'
+import { DEFAULT_PRICES, KISHO_SET_KEY, REGULAR_PRODUCTS } from '../data/products'
 import { buildSeedData } from '../demo/demoSeed'
 import {
   clearDemoStorage,
@@ -19,8 +18,6 @@ import {
 } from '../demo/demoStore'
 import { buildGroupSummary } from '../utils/summary'
 import type {
-  AppSettings,
-  Discount,
   Group,
   Inventory,
   OperationMode,
@@ -40,20 +37,6 @@ const fmtGroup = (mode: OperationMode, n: number) =>
   `${mode === 'test' ? 'T' : 'G'}${pad3(n)}`
 const fmtTrans = (mode: OperationMode, n: number) =>
   `${mode === 'test' ? 'T-' : 'No.'}${pad3(n)}`
-
-function buildDefaultInventory(): Inventory {
-  const inv: Inventory = {}
-  for (const p of ALL_PRODUCTS) inv[p.id] = { productId: p.id, stock: 0, isSoldOut: false }
-  return inv
-}
-
-const DEFAULT_SHARED: SharedSettings = {
-  eventDates: DEFAULT_EVENT_DATES,
-  showKisho: false,
-  discountEnabled: false,
-  discounts: [],
-  prices: DEFAULT_PRICES,
-}
 
 /** デモ用初期状態（seedまたはlocalStorageから） */
 function loadInitial() {
