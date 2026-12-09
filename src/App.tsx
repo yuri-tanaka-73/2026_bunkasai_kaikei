@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { CompletePage } from './components/CompletePage'
 import { ConfirmModal } from './components/ConfirmModal'
+import { DemoBanner } from './components/DemoBanner'
 import { GroupSelectModal } from './components/GroupSelectModal'
 import { GroupSummary } from './components/GroupSummary'
 import { KishoSection } from './components/KishoSection'
@@ -10,6 +12,7 @@ import { SetupNotice } from './components/SetupNotice'
 import { SyncBadge } from './components/SyncBadge'
 import { isFirebaseConfigured } from './firebase/client'
 import { useCloudStore } from './hooks/useCloudStore'
+import { useDemoStore, IS_DEMO } from './hooks/useDemoStore'
 import { useDeviceSettings } from './hooks/useDeviceSettings'
 import { useRegister } from './hooks/useRegister'
 import { AdminPage } from './pages/AdminPage'
@@ -17,21 +20,26 @@ import type { AppScreen, AppSettings, Discount, Inventory, Product, SyncStatus }
 
 /**
  * AppRoot
- * Firestore 同期ストア（useCloudStore）と端末設定（運営モード）を生成し、
- * レジ画面と管理画面の両方に共有する。
+ * VITE_DEMO_MODE=true のときは Firebase を使わず useDemoStore に切り替える。
+ * それ以外は従来どおり useCloudStore（Firestore）を使用する。
  */
 function App() {
+  if (IS_DEMO) return <AppMain mode="demo" />
   if (!isFirebaseConfigured) return <SetupNotice />
-  return <AppMain />
+  return <AppMain mode="cloud" />
 }
 
-function AppMain() {
+function AppMain({ mode }: { mode: 'cloud' | 'demo' }) {
   const [appScreen, setAppScreen] = useState<AppScreen>('register')
   const [adminUnlocked, setAdminUnlocked] = useState(false)
 
   // 運営モードは端末ごと（他端末の操作で切り替わらない）
   const { operationMode, setOperationMode } = useDeviceSettings()
-  const cloud = useCloudStore()
+
+  // デモモードと本番モードでストアを切り替える
+  const cloudStore = useCloudStore()
+  const demoStore  = useDemoStore()
+  const cloud      = mode === 'demo' ? demoStore : cloudStore
 
   const settings: AppSettings = { ...cloud.shared, operationMode }
 
@@ -86,6 +94,7 @@ function AppMain() {
         onResetData={cloud.resetData}
         onChangePin={cloud.setAdminPin}
         onBack={closeAdmin}
+        demoBanner={<DemoBanner onReset={'resetToSeed' in cloud ? cloud.resetToSeed : () => {}} />}
       />
     )
   }
@@ -102,6 +111,7 @@ function AppMain() {
       isTestMode={operationMode === 'test'}
       sync={cloud.sync}
       onOpenAdmin={openAdmin}
+      demoBanner={<DemoBanner onReset={'resetToSeed' in cloud ? cloud.resetToSeed : () => {}} />}
     />
   )
 }
@@ -119,6 +129,7 @@ function RegisterView({
   isTestMode,
   sync,
   onOpenAdmin,
+  demoBanner,
 }: {
   register: RegisterHook
   inventory: Inventory
@@ -130,6 +141,7 @@ function RegisterView({
   isTestMode: boolean
   sync: SyncStatus
   onOpenAdmin: () => void
+  demoBanner?: ReactNode
 }) {
   const {
     cart,
@@ -192,6 +204,8 @@ function RegisterView({
             管理
           </button>
         </header>
+
+        {demoBanner}
 
         {isTestMode && (
           <div className="bg-red-600 text-white text-center text-xs font-bold py-1 shrink-0">

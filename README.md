@@ -3,6 +3,8 @@
 文化祭で運営する飲食店向けのレジサイトです。  
 スマートフォンでの会計・おつり計算・売上集計をサポートし、複数端末でリアルタイムに同期します。
 
+**🎪 [デモを試す](https://yuri-tanaka-73.github.io/2026_bunkasai_kaikei/)** — Firebase 不要、ブラウザのみで動作します。
+
 ## 機能
 
 **レジ**
@@ -89,6 +91,12 @@ npm run dev
 ```bash
 npm run deploy
 ```
+
+### デモサイト（GitHub Pages）
+
+`main` ブランチへの push で GitHub Actions が自動的にデモをビルドして GitHub Pages へデプロイします。
+
+初回のみ、リポジトリの **Settings > Pages > Source** を `GitHub Actions` に設定してください。
 
 ## 管理画面について
 

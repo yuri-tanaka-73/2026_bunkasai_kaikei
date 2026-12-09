@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { InventoryTab } from '../components/InventoryTab'
 import { StatsTab } from '../components/StatsTab'
 import { ALL_PRODUCTS, DEFAULT_PRICES, KISHO_SET_KEY, REGULAR_PRODUCTS } from '../data/products'
@@ -28,6 +29,7 @@ interface AdminPageProps {
   onChangePin: (pin: string) => void
   sync: SyncStatus
   onBack: () => void
+  demoBanner?: ReactNode
 }
 
 type AdminTab = 'stats' | 'history' | 'groups' | 'inventory' | 'price' | 'discount'
@@ -52,6 +54,7 @@ export function AdminPage({
   onChangePin,
   sync,
   onBack,
+  demoBanner,
 }: AdminPageProps) {
   const [tab, setTab] = useState<AdminTab>('stats')
   const [resetTarget, setResetTarget] = useState<OperationMode | null>(null)
@@ -201,6 +204,8 @@ export function AdminPage({
         </button>
         <SyncBadge sync={sync} />
       </header>
+
+      {demoBanner}
 
       {/* 運営モード */}
       <div className={`px-4 py-2 shrink-0 flex items-center gap-2 border-b ${settings.operationMode === 'test' ? 'bg-red-50 border-red-200' : 'bg-stone-50 border-stone-200'}`}>
